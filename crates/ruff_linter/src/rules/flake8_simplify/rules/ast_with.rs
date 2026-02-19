@@ -188,14 +188,16 @@ pub(crate) fn multiple_with_statements(
                     with_stmt,
                 ) {
                     Ok(edit) => {
+                        let settings = checker.settings();
                         if edit.content().is_none_or(|content| {
-                            fits(
-                                content,
-                                with_stmt.into(),
-                                checker.locator(),
-                                checker.settings().pycodestyle.max_line_length,
-                                checker.settings().tab_size,
-                            )
+                            settings.preview.is_enabled()
+                                || fits(
+                                    content,
+                                    with_stmt.into(),
+                                    checker.locator(),
+                                    settings.pycodestyle.max_line_length,
+                                    settings.tab_size,
+                                )
                         }) {
                             Ok(Some(Fix::safe_edit(edit)))
                         } else {
