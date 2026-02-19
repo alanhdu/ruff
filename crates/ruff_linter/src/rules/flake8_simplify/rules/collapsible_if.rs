@@ -130,14 +130,16 @@ pub(crate) fn nested_if_statements(
         diagnostic.try_set_optional_fix(|| {
             match collapse_nested_if(checker.locator(), checker.stylist(), nested_if) {
                 Ok(edit) => {
+                    let settings = checker.settings();
                     if edit.content().is_none_or(|content| {
-                        fits(
-                            content,
-                            (&nested_if).into(),
-                            checker.locator(),
-                            checker.settings().pycodestyle.max_line_length,
-                            checker.settings().tab_size,
-                        )
+                        settings.preview.is_enabled()
+                            || fits(
+                                content,
+                                (&nested_if).into(),
+                                checker.locator(),
+                                settings.pycodestyle.max_line_length,
+                                settings.tab_size,
+                            )
                     }) {
                         Ok(Some(Fix::unsafe_edit(edit)))
                     } else {
